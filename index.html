@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Գաղտնի Սանտա 🎅</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:linear-gradient(160deg,#7a1020,#b3162d 55%,#0f4d2e);min-height:100vh;color:#2b1a1a;display:flex;justify-content:center;padding:18px}
+.card{background:#fffaf2;border-radius:22px;max-width:480px;width:100%;padding:24px;box-shadow:0 12px 40px #0006;align-self:flex-start}
+h1{margin:0 0 4px;font-size:26px;text-align:center}
+.sub{text-align:center;color:#7a5a5a;margin:0 0 18px;font-size:14px}
+label{font-weight:600;font-size:14px;display:block;margin:14px 0 6px}
+textarea,input{width:100%;padding:12px;border:2px solid #e8d5c0;border-radius:12px;font-size:16px;font-family:inherit;background:#fff}
+textarea{min-height:130px;resize:vertical}
+button{cursor:pointer;border:0;border-radius:14px;padding:14px;font-size:17px;font-weight:700;width:100%;margin-top:14px;background:#b3162d;color:#fff}
+button.alt{background:#0f4d2e}
+button.ghost{background:#f1e4d3;color:#5a3a3a}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.names button{margin:0;background:#fff;color:#2b1a1a;border:2px solid #e8d5c0;font-size:16px}
+.names button:hover{border-color:#b3162d}
+.hide{display:none}
+.big{font-size:34px;text-align:center;font-weight:800;color:#b3162d;margin:12px 0}
+.gift{font-size:70px;text-align:center}
+.note{font-size:13px;color:#7a5a5a;text-align:center;margin-top:10px}
+.code{word-break:break-all;background:#f6ecde;padding:12px;border-radius:12px;font-size:13px;user-select:all}
+.reveal{background:#222;color:#222;border-radius:16px;padding:22px;text-align:center;font-size:30px;font-weight:800;user-select:none;touch-action:none;transition:.2s}
+.reveal.on{background:#fff3d6;color:#b3162d}
+.err{color:#b3162d;font-size:14px;margin-top:8px;text-align:center}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="gift">🎅</div>
+  <h1>Գաղտնի Սանտա</h1>
+  <p class="sub">Ընտրիր քո անունը՝ իմանալու համար, ում ես նվեր անելու</p>
+
+  <!-- Home -->
+  <div id="home">
+    <button id="bJoin">🎁 Ես մասնակից եմ (կոդ ունեմ)</button>
+    <button id="bNew" class="alt">🎄 Ես կազմակերպիչն եմ</button>
+  </div>
+
+  <!-- Organizer -->
+  <div id="org" class="hide">
+    <label>Մասնակիցների անունները (յուրաքանչյուրը նոր տողում, առնվազն 3)</label>
+    <textarea id="names" placeholder="Անի&#10;Արամ&#10;Լիլիթ&#10;Դավիթ"></textarea>
+    <div class="err" id="oerr"></div>
+    <button id="bMake">✨ Ստեղծել խմբի կոդը</button>
+    <button class="ghost" data-back>← Հետ</button>
+  </div>
+
+  <!-- Code made -->
+  <div id="made" class="hide">
+    <label>Խմբի կոդը — ուղարկիր բոլորին (էջի հղումի հետ)</label>
+    <div class="code" id="codeOut"></div>
+    <button id="bCopy">📋 Պատճենել կոդը</button>
+    <p class="note">Կազմակերպիչդ էլ ընտրում է իր անունը որպես սովորական մասնակից։ Բոլորի նվերները ցույց չեն տրվում միմյանց։</p>
+    <button class="alt" id="bGoJoin">Անցնել ընտրության →</button>
+  </div>
+
+  <!-- Join -->
+  <div id="join" class="hide">
+    <label>Խմբի կոդը</label>
+    <input id="codeIn" placeholder="Տեղադրիր կոդը այստեղ">
+    <div class="err" id="jerr"></div>
+    <button id="bEnter">Շարունակել</button>
+    <button class="ghost" data-back>← Հետ</button>
+  </div>
+
+  <!-- Pick name -->
+  <div id="pick" class="hide">
+    <label>Ո՞վ ես դու</label>
+    <div class="names" id="nameBtns"></div>
+  </div>
+
+  <!-- Confirm -->
+  <div id="conf" class="hide">
+    <div class="big" id="confName"></div>
+    <p class="note">Համոզվիր, որ սա դու ես, և ոչ ոք չի նայում էկրանին 👀</p>
+    <button id="bYes">Այո, ես եմ</button>
+    <button class="ghost" id="bNo">Ոչ, հետ</button>
+  </div>
+
+  <!-- Result -->
+  <div id="res" class="hide">
+    <p class="sub" id="resHi"></p>
+    <div class="reveal" id="rev">Սեղմիր և պահիր 🎁</div>
+    <p class="note">Բաց թողնես՝ կթաքնվի։ Ոչ ոքի չասես 🤫</p>
+    <button class="ghost" id="bDone">Ավարտ</button>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const screens=['home','org','made','join','pick','conf','res'];
+function show(s){screens.forEach(x=>$(x).classList.toggle('hide',x!==s))}
+let data=null,me=null;
+
+function enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/=+$/,'')}
+function dec(s){return JSON.parse(decodeURIComponent(escape(atob(s.trim()))))}
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+// one big cycle: nobody gets themselves
+function assign(d){
+  const r=rng(d.s),a=[...d.n];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  const m={};a.forEach((x,i)=>m[x]=a[(i+1)%a.length]);return m;
+}
+
+document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>show('home'));
+$('bNew').onclick=()=>show('org');
+$('bJoin').onclick=()=>show('join');
+
+$('bMake').onclick=()=>{
+  const n=[...new Set($('names').value.split('\n').map(x=>x.trim()).filter(Boolean))];
+  if(n.length<3){$('oerr').textContent='Պետք է առնվազն 3 հոգի';return}
+  data={n,s:Math.floor(Math.random()*2**31)};
+  $('codeOut').textContent=enc(data);
+  show('made');
+};
+$('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('codeOut').textContent);$('bCopy').textContent='✅ Պատճենվեց'}catch(e){$('bCopy').textContent='Նշիր կոդը ձեռքով և պատճենիր'}};
+$('bGoJoin').onclick=()=>openPick();
+
+$('bEnter').onclick=()=>{
+  try{data=dec($('codeIn').value);if(!data.n||data.n.length<3)throw 0;openPick()}
+  catch(e){$('jerr').textContent='Կոդը սխալ է, ստուգիր'}
+};
+function openPick(){
+  const box=$('nameBtns');box.innerHTML='';
+  data.n.forEach(name=>{const b=document.createElement('button');b.textContent=name;
+    b.onclick=()=>{me=name;$('confName').textContent=name;show('conf')};box.appendChild(b)});
+  show('pick');
+}
+$('bNo').onclick=()=>show('pick');
+$('bYes').onclick=()=>{
+  $('resHi').textContent='Բարև, '+me+'! Դու նվեր ես անում՝';
+  $('rev').textContent='Սեղմիր և պահիր 🎁';$('rev').classList.remove('on');
+  show('res');
+};
+const rev=$('rev'),target=()=>assign(data)[me];
+function on(e){e.preventDefault();rev.textContent='🎁 '+target();rev.classList.add('on')}
+function off(){rev.textContent='Սեղմիր և պահիր 🎁';rev.classList.remove('on')}
+['mousedown','touchstart'].forEach(ev=>rev.addEventListener(ev,on));
+['mouseup','mouseleave','touchend','touchcancel'].forEach(ev=>rev.addEventListener(ev,off));
+$('bDone').onclick=()=>{me=null;off();openPick()};
+data={n:['Թևովս','Օվսաննա','Արշալույս','Սյուզաննա','Հովհաննես','Աննա'],s:20261205};
+openPick();
+</script>
+</body>
+</html>
