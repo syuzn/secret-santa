@@ -52,8 +52,9 @@ if(g&&r){
   const rev=$('rev');
   const on=e=>{e.preventDefault();rev.textContent='🎁 '+r;rev.classList.add('on')};
   const off=()=>{rev.textContent='Սեղմիր և պահիր 🎁';rev.classList.remove('on')};
-  ['mousedown','touchstart'].forEach(ev=>rev.addEventListener(ev,on));
-  ['mouseup','mouseleave','touchend','touchcancel'].forEach(ev=>rev.addEventListener(ev,off));
+  if(/s=1/.test(location.hash)){rev.textContent='🎁 '+r;rev.classList.add('on');document.querySelector('.note').textContent='Ոչ ոքի չասես 🤫';}
+  if(!/s=1/.test(location.hash)){['mousedown','touchstart'].forEach(ev=>rev.addEventListener(ev,on));
+  ['mouseup','mouseleave','touchend','touchcancel'].forEach(ev=>rev.addEventListener(ev,off));}
 }else $('none').classList.remove('hide');
 </script>
 </body>
